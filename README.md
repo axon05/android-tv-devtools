@@ -200,4 +200,4 @@ shows who holds it. Pure Python, no dependencies; a 100 MB dump takes about a mi
 
 ## License
 
-[MIT](LICENSE)
+Copyright (c) 2026 Felix Beckmann. Released under the [MIT license](LICENSE).
