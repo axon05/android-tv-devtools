@@ -12,6 +12,10 @@ import java.lang.reflect.Method;
  */
 public class BtTool {
     public static void main(String[] args) throws Exception {
+        if (args.length != 2 || !(args[0].equals("connect") || args[0].equals("unpair"))) {
+            System.out.println("usage: BtTool connect|unpair <address>");
+            return;
+        }
         // System APIs are hidden from app_process too; exempt everything (as scrcpy does).
         Class<?> vm = Class.forName("dalvik.system.VMRuntime");
         Object runtime = vm.getDeclaredMethod("getRuntime").invoke(null);
@@ -28,8 +32,6 @@ public class BtTool {
             case "unpair":
                 System.out.println("removeBond " + device.getAddress() + ": " + BluetoothDevice.class.getMethod("removeBond").invoke(device));
                 break;
-            default:
-                System.out.println("usage: BtTool connect|unpair <address>");
         }
     }
 }
