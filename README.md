@@ -44,17 +44,18 @@ All scripts read three environment variables:
 export TV=192.168.1.50:5555 REMOTE=<phone serial> PKG=<package>
 ```
 
-Once: build and install the phone app, push the TV helper, pair (details in
-[`bt-remote/README.md`](bt-remote/README.md)):
+Once: install the phone app, push the TV helper, pair (details in [`bt-remote/README.md`](bt-remote/README.md)).
+Both files are ready to download from the [latest release](https://github.com/axon05/android-tv-devtools/releases/latest):
+`bt-remote.apk` for the phone and `bttool.dex` for the TV.
 
 ```bash
-cd bt-remote && ./gradlew assembleDebug && cd ..
-adb -s $REMOTE install -r bt-remote/app/build/outputs/apk/debug/app-debug.apk
+adb -s $REMOTE install -r bt-remote.apk
 adb -s $REMOTE shell pm grant app.axon.btremote android.permission.BLUETOOTH_CONNECT
-# build shell/bttool.dex as described in bt-remote/README.md, then:
-adb -s $TV push bt-remote/shell/bttool.dex /data/local/tmp/
+adb -s $TV push bttool.dex /data/local/tmp/
 remote/pair.sh
 ```
+
+To build them yourself instead, see [Build](bt-remote/README.md#build) in the bt-remote README.
 
 ## remote
 
@@ -84,7 +85,7 @@ In your own scripts, `source lib.sh` gives `press <keys> [gap]`, `ensure_remote`
 | `tv/load.sh apps` | Opens the apps in `APPS` once (default Netflix, Disney+, Prime Video, YouTube), so they sit in memory, then goes home. |
 | `tv/load.sh stop` | Ends the CPU and RAM load. |
 | `tv/load.sh state` | Available memory, and the app's process ID and `oom_score_adj` if `PKG` is set. |
-| `tv/nav.sh "<text>" [key]` | Presses a key (default `DPAD_DOWN`) until the focused item shows the text, then OK. Finds an entry in the TV's settings without counting positions, which differ between devices and versions: `tv/nav.sh "Accessibility"`. Uses the TV's own key injection, not the phone remote. |
+| `tv/nav.sh "<text>" [key]` | Presses a key (default `DPAD_DOWN`) until the focused item shows the text, then OK. Finds an entry in the TV's settings without counting positions, which differ between devices and versions: `tv/nav.sh "Accessibility"`. The text is matched as the TV shows it, in the TV's language. Gives up with exit code 1 after 25 presses. Uses the TV's own key injection, not the phone remote. |
 
 With all load on, the Google TV Streamer (2 GB) had 140 to 220 MB available.
 
@@ -182,7 +183,8 @@ measure/progress.sh <log file> <total steps> [step pattern]
 ```
 
 A zenity progress window for any long run that writes a log: counts lines matching the pattern (default
-`frames/janky`), shows the latest `== <phase>` line, and closes on `== done`. When run as root for adb, start it as
+`frames/janky`), shows the latest `== <phase>` line, and closes on `== done` (until then it stays open, at most
+at 99 %). When run as root for adb, start it as
 the desktop user with `DISPLAY`, `WAYLAND_DISPLAY`, `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS` set.
 
 ### leak_path.py
@@ -196,7 +198,15 @@ python3 measure/leak_path.py heap.hprof app.example.MainActivity
 The shortest strong reference path from a GC root to every instance of a class in an Android heap dump (as
 written, not converted with `hprof-conv`), without following weak or soft references. For an Activity it also
 prints `mDestroyed` and `mFinished`: a destroyed Activity that's still strongly reachable is a leak, and the path
-shows who holds it. Pure Python, no dependencies; a 100 MB dump takes about a minute.
+shows who holds it. Pure Python, no dependencies; a 50 MB dump takes about 5 s.
+
+`am dumpheap` only works for a debuggable app (a debug build) on a normal TV; for a release build it fails with
+"Process not debuggable" and leaves an empty file, which `leak_path.py` reports.
+
+## Releases
+
+Each release has its notes and test protocol in [`docs/releases`](docs/releases):
+[1.0.0](docs/releases/v1.0.0.md) ([tests](docs/releases/v1.0.0-tests.md)).
 
 ## License
 
