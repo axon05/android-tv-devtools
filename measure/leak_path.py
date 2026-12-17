@@ -13,6 +13,8 @@ if len(sys.argv) < 3:
     sys.exit(__doc__)
 path, target = sys.argv[1], sys.argv[2]
 data = open(path, 'rb').read()
+if not data.startswith(b'JAVA PROFILE'):
+    sys.exit(f'{path} is not a heap dump (empty or cut short?); am dumpheap needs a debuggable app')
 p = data.index(b'\0') + 1
 idsize = struct.unpack('>I', data[p:p+4])[0]; p += 12
 if idsize != 4:
