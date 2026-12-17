@@ -17,6 +17,10 @@ Tested with a Pixel 6 (Android 17) and the Google TV Streamer (Android 14).
 
 ## Build
 
+Ready-made: `bt-remote.apk` and `bttool.dex` from the
+[latest release](https://github.com/axon05/android-tv-devtools/releases/latest). The APK is signed with a debug
+key, so a copy you built yourself has to be uninstalled before installing it, and the other way round. To build:
+
 ```sh
 ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 cd shell
