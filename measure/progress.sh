@@ -14,4 +14,4 @@ while true; do
   echo $pct; echo "# Load: ${phase:-starting} · last: ${last:--} ($done_steps of $TOTAL)"
   sleep 2
 done
-) | zenity --progress --title="TV test run" --width=520 --percentage=0 --auto-kill 2>/dev/null
+) | zenity --progress --title="TV test run" --width=520 --percentage=0 --auto-close --auto-kill 2>/dev/null
